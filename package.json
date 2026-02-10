@@ -1,7 +1,10 @@
 {
-  "name": "mcp-mysql-server",
+  "name": "@iflow-mcp/tickhaijun-mysql-mcp-server",
   "version": "1.0.0",
   "main": "index.js",
+  "bin": {
+    "iflow-mcp-tickhaijun-mysql-mcp-server": "./src/index.js"
+  },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },

@@ -10,6 +10,7 @@ class DatabaseManager {
   constructor() {
     this.pool = null;
     this.isConnected = false;
+    this.testMode = process.env.MCP_TEST_MODE === 'true'; // 测试模式，不连接真实数据库
   }
 
   /**
@@ -17,6 +18,13 @@ class DatabaseManager {
    */
   async initialize() {
     try {
+      if (this.testMode) {
+        // 测试模式下不连接真实数据库
+        this.isConnected = true;
+        console.log('✓ 数据库测试模式：使用模拟连接');
+        return;
+      }
+
       this.pool = mysql.createPool({
         host: config.database.host,
         port: config.database.port,
@@ -52,6 +60,19 @@ class DatabaseManager {
   async executeQuery(sql, params = []) {
     if (!this.isConnected) {
       throw new Error('数据库未连接');
+    }
+
+    if (this.testMode) {
+      // 测试模式下返回模拟数据
+      return {
+        success: true,
+        operation: this.getOperationType(sql),
+        data: [],
+        fields: [],
+        rowCount: 0,
+        executionTime: 1,
+        insertId: null
+      };
     }
 
     let connection;
@@ -98,6 +119,14 @@ class DatabaseManager {
    * @returns {Object} 表信息
    */
   async getTablesInfo() {
+    if (this.testMode) {
+      // 测试模式下返回模拟表信息
+      return {
+        success: true,
+        data: []
+      };
+    }
+
     try {
       const tablesResult = await this.executeQuery('SHOW TABLES');
       if (!tablesResult.success) {

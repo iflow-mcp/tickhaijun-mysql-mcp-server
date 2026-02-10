@@ -1,3 +1,5 @@
+#!/usr/bin/env node
+
 /**
  * MCP MySQL Server 主入口文件
  * 启动和管理MCP服务器实例
